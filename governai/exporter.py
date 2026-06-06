@@ -37,4 +37,15 @@ def export_process_trace(process_trace: dict[str, Any] | None) -> None:
         latency_ms = process_trace.get("latency_ms")
         if latency_ms is not None:
             span.set_attribute("governai.latency_ms", float(latency_ms))
+        metadata = process_trace.get("metadata") or {}
+        if metadata:
+            span.set_attribute("governai.metadata", json.dumps(metadata, default=str))
+            for key, value in metadata.items():
+                if value is None:
+                    continue
+                attr_key = f"governai.metadata.{key}"
+                if isinstance(value, (str, int, float, bool)):
+                    span.set_attribute(attr_key, value)
+                else:
+                    span.set_attribute(attr_key, json.dumps(value, default=str))
         span.set_status(Status(StatusCode.OK))

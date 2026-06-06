@@ -52,6 +52,21 @@ class TraceStore:
         self.current: dict[str, Any] | None = None
         self.last: dict[str, Any] | None = None
         self._started_at: float | None = None
+        self._pending_metadata: dict[str, Any] = {}
+
+    def merge_metadata(self, metadata: dict[str, Any] | None = None, /, **extra: Any) -> None:
+        """Attach custom key/value metadata exported to Phoenix on finish."""
+        merged: dict[str, Any] = {}
+        if metadata:
+            merged.update(metadata)
+        merged.update(extra)
+        clean = {k: v for k, v in merged.items() if v is not None and str(k).strip()}
+        if not clean:
+            return
+        if self.current is None:
+            self._pending_metadata.update(clean)
+            return
+        self.current.setdefault("metadata", {}).update(clean)
 
     def start(self, user_input: str, trace_id: str | None = None) -> dict[str, Any]:
         self._started_at = time.perf_counter()
@@ -61,6 +76,9 @@ class TraceStore:
             initial_input,
             timestamp=utc_now(),
         )
+        if self._pending_metadata:
+            self.current["metadata"].update(self._pending_metadata)
+            self._pending_metadata.clear()
         return self.current
 
     def _ensure_started(self, user_input: str = "") -> dict[str, Any]:
@@ -152,6 +170,7 @@ class TraceStore:
         self.current = None
         self.last = None
         self._started_at = None
+        self._pending_metadata.clear()
 
 
 trace_store = TraceStore()

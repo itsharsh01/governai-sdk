@@ -31,4 +31,5 @@ def empty_trace(trace_id: str, initial_input: str, *, timestamp: str) -> dict[st
         "retrieved_docs": [],
         "steps": [],
         "evaluations": deepcopy(DEFAULT_EVALUATIONS),
+        "metadata": {},
     }

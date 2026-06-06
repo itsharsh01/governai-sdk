@@ -64,4 +64,5 @@ def setup_phoenix() -> Any | None:
         )
         return _provider
     except ImportError:
-        return _setup_otlp(project_name)
+        _provider = _setup_otlp(project_name)
+        return _provider
